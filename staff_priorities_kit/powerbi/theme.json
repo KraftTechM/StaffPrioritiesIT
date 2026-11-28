@@ -1,0 +1,12 @@
+{
+  "name": "StaffPriorities",
+  "dataColors": ["#1B2A47","#E0312B","#FFBF00","#2E9E44","#5B2A9D","#1F5FAE"],
+  "background": "#FFFFFF",
+  "foreground": "#111111",
+  "tableAccent": "#1B2A47",
+  "textClasses": {
+    "label": {"fontFace": "Segoe UI", "fontSize": 10, "color": "#111111"},
+    "title": {"fontFace": "Segoe UI Semibold", "fontSize": 13, "color": "#111111"},
+    "callout": {"fontFace": "Segoe UI Bold", "fontSize": 36, "color": "#000000"}
+  }
+}

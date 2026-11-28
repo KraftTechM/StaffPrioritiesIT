@@ -1,0 +1,71 @@
+// Create each in Modeling > New measure (home table FactStaffPriority).
+// NOTE: in DAX, BLANK() < a date is TRUE, so every test must exclude blanks.
+
+As Of UTC = UTCNOW()
+// For QA only, temporarily: DATE(2026,11,28) + TIME(6,0,0)
+
+Best Possible Overdue =
+VAR AsOf = [As Of UTC]
+RETURN
+    COUNTROWS (
+        FILTER ( FactStaffPriority,
+            NOT ISBLANK ( FactStaffPriority[BestPossibleDueUtc] )
+                && FactStaffPriority[BestPossibleDueUtc] < AsOf )
+    ) + 0
+
+Expected Overdue =
+VAR AsOf = [As Of UTC]
+RETURN
+    COUNTROWS (
+        FILTER ( FactStaffPriority,
+            NOT ISBLANK ( FactStaffPriority[ExpectedDueUtc] )
+                && FactStaffPriority[ExpectedDueUtc] < AsOf )
+    ) + 0
+
+Deadline Overdue =
+VAR AsOf = [As Of UTC]
+RETURN
+    COUNTROWS (
+        FILTER ( FactStaffPriority,
+            NOT ISBLANK ( FactStaffPriority[DeadlineDueUtc] )
+                && FactStaffPriority[DeadlineDueUtc] < AsOf )
+    ) + 0
+
+Next Update Overdue =
+VAR AsOf = [As Of UTC]
+RETURN
+    COUNTROWS (
+        FILTER ( FactStaffPriority,
+            NOT ISBLANK ( FactStaffPriority[NextUpdateUtc] )
+                && FactStaffPriority[NextUpdateUtc] < AsOf )
+    ) + 0
+
+// Distinct priorities with ANY overdue date. Not the sum of the four cards.
+Total Overdue =
+VAR AsOf = [As Of UTC]
+RETURN
+    COUNTROWS (
+        FILTER ( FactStaffPriority,
+            VAR B = FactStaffPriority[BestPossibleDueUtc]
+            VAR E = FactStaffPriority[ExpectedDueUtc]
+            VAR D = FactStaffPriority[DeadlineDueUtc]
+            VAR N = FactStaffPriority[NextUpdateUtc]
+            RETURN
+                ( NOT ISBLANK ( B ) && B < AsOf )
+                    || ( NOT ISBLANK ( E ) && E < AsOf )
+                    || ( NOT ISBLANK ( D ) && D < AsOf )
+                    || ( NOT ISBLANK ( N ) && N < AsOf )
+        )
+    ) + 0
+
+// Table visual filter: Is Overdue Row  is  1
+Is Overdue Row = IF ( [Total Overdue] > 0, 1, 0 )
+
+RAG Dot = IF ( HASONEVALUE ( FactStaffPriority[PriorityID] ), IF ( NOT ISBLANK ( SELECTEDVALUE ( FactStaffPriority[RAG] ) ), "●" ) )
+
+RAG Colour =
+SWITCH ( SELECTEDVALUE ( FactStaffPriority[RAG] ),
+    "Red", "#E0312B",
+    "Amber", "#FFBF00",
+    "Green", "#2E9E44",
+    "#BFBFBF" )
